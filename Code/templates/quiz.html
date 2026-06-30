@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+{% block title %}Quiz - CodeArena{% endblock %}
+{% block content %}
+<style>
+    .quiz-layout {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        margin-top: 16px;
+    }
+    .quiz-main-panel {
+        flex: 1;
+        min-width: 0;
+    }
+    .quiz-sidebar {
+        width: 300px;
+        position: sticky;
+        top: 24px;
+        flex-shrink: 0;
+    }
+    .question-grid-container {
+        margin-top: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+    }
+    .grid-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--text);
+    }
+    .question-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        max-height: 250px;
+        overflow-y: auto;
+        padding-right: 4px;
+    }
+    .grid-btn {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-muted);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .grid-btn:hover {
+        background: var(--surface-bright);
+        color: var(--text);
+        border-color: var(--primary);
+    }
+    .grid-btn.active {
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+    }
+    .grid-btn.answered {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: var(--success);
+        color: var(--success);
+    }
+    .grid-btn.answered.active {
+        border: 2px solid var(--primary);
+    }
+    .submit-exam-panel {
+        margin-top: 16px;
+    }
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-content {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px;
+        max-width: 450px;
+        width: 90%;
+        text-align: center;
+        animation: slideIn 0.3s ease;
+    }
+    .modal-title {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 12px;
+    }
+    .modal-desc {
+        color: var(--text-muted);
+        margin-bottom: 24px;
+        font-size: 0.95rem;
+    }
+    .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+    @media (max-width: 992px) {
+        .quiz-layout {
+            flex-direction: column;
+        }
+        .quiz-sidebar {
+            width: 100%;
+            position: static;
+        }
+        .question-grid {
+            grid-template-columns: repeat(10, 1fr);
+        }
+    }
+</style>
+
+<div class="quiz-header">
+    <div>
+        <span class="badge badge-{{ difficulty }}">{{ difficulty_info.name }}</span>
+        <span style="margin-left: 12px; color: var(--text-muted);">
+            <i class="{{ section_info.icon }}"></i> {{ section_info.name }}
+        </span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 24px;">
+        <span style="color: var(--text-muted);">Question {{ index + 1 }} of {{ total }}</span>
+        <div class="timer" id="timer">{{ difficulty_info.time_limit // 60 }}:00</div>
+    </div>
+</div>
+
+<div class="quiz-progress">
+    <div class="quiz-progress-bar" style="width: {{ ((index + 1) / total * 100) }}%;"></div>
+</div>
+
+<div class="quiz-layout">
+    <!-- Main Question area -->
+    <div class="quiz-main-panel">
+        <div class="question-card">
+            <h2>{{ question.title }}</h2>
+            <div class="question-description">{{ question.description }}</div>
+
+            {% if question.starter_code %}
+            <pre><code>{{ question.starter_code }}</code></pre>
+            {% endif %}
+
+            {% if tags %}
+            <div style="margin-bottom: 20px;">
+                {% for tag in tags %}
+                <span class="badge badge-easy" style="margin-right: 6px;">{{ tag }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <ul class="options-list" id="options-list">
+                {% for option in options %}
+                <li class="option-item {% if selected_answer == option %}selected{% endif %}" data-value="{{ option }}" onclick="selectOption(this)">
+                    <span style="margin-right: 12px; color: var(--text-dim);">{{ loop.index }}.</span>
+                    {{ option }}
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div id="hint-area" style="{% if hint_used %}display: block;{% else %}display: none;{% endif %}">
+                <div class="hint-box">
+                    <i class="fas fa-lightbulb"></i> <strong>Hint:</strong> <span id="hint-text">{% if hint_used %}{{ question.hint }}{% endif %}</span>
+                    <p style="margin-top: 8px; font-size: 0.85rem; opacity: 0.8;">Using a hint reduces points by 25%</p>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" onclick="getHint({{ index }})" {% if hint_used %}disabled{% endif %}>
+                        <i class="fas fa-lightbulb"></i> Hint
+                    </button>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" onclick="navigateQuiz({{ index - 1 }})" {% if index == 0 %}disabled{% endif %}>
+                        <i class="fas fa-arrow-left"></i> Previous
+                    </button>
+                    {% if index + 1 < total %}
+                    <button class="btn btn-primary" onclick="navigateQuiz({{ index + 1 }})">
+                        Next <i class="fas fa-arrow-right"></i>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question grid sidebar -->
+    <div class="quiz-sidebar">
+        <div class="question-grid-container">
+            <div class="grid-title">Question Navigation</div>
+            <div class="question-grid">
+                {% for i in range(total) %}
+                <button class="grid-btn {% if index == i %}active{% endif %} {% if answers.get(i|string) %}answered{% endif %}" onclick="navigateQuiz({{ i }})">
+                    {{ i + 1 }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="submit-exam-panel">
+            <button class="btn btn-primary" style="width: 100%; padding: 14px;" onclick="showSubmitModal()">
+                <i class="fas fa-paper-plane"></i> Submit Paper
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal" id="submit-modal">
+    <div class="modal-content">
+        <div class="modal-title">Submit Exam Paper?</div>
+        <div class="modal-desc" id="modal-answered-desc">
+            You have answered 0 of 0 questions.
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="hideSubmitModal()">Cancel</button>
+            <form action="{{ url_for('quiz.submit_quiz') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-primary">Submit Exam</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let selectedAnswer = {% if selected_answer %}"{{ selected_answer|safe }}"{% else %}null{% endif %};
+    let hintUsed = {% if hint_used %}true{% else %}false{% endif %};
+    let localTimeSpent = 0;
+    
+    // Total timer logic (session total remaining time)
+    const timeLimit = {{ difficulty_info.time_limit }};
+    // Fetch total quiz start time or session elapsed time
+    // For simplicity, we use local session timer, but keep it persistent in sessionStorage across loads
+    let timeSpent = parseInt(sessionStorage.getItem('quiz_time_spent') || '0');
+    
+    const timerEl = document.getElementById('timer');
+    const timerInterval = setInterval(() => {
+        timeSpent++;
+        localTimeSpent++;
+        sessionStorage.setItem('quiz_time_spent', timeSpent);
+        
+        const remaining = timeLimit - timeSpent;
+        const mins = Math.floor(remaining / 60);
+        const secs = remaining % 60;
+        
+        if (remaining <= 0) {
+            clearInterval(timerInterval);
+            timerEl.textContent = "0:00";
+            // Auto submit when time is up
+            saveCurrentState().then(() => {
+                const form = document.querySelector('#submit-modal form');
+                form.submit();
+            });
+            return;
+        }
+
+        timerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+        if (remaining <= 60) {
+            timerEl.classList.add('danger');
+            timerEl.classList.remove('warning');
+        } else if (remaining <= 120) {
+            timerEl.classList.add('warning');
+        }
+    }, 1000);
+
+    function selectOption(el) {
+        document.querySelectorAll('.option-item').forEach(item => item.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedAnswer = el.dataset.value;
+        
+        // Auto-save selection asynchronously
+        saveCurrentState();
+        
+        // Update sidebar grid status
+        const gridBtns = document.querySelectorAll('.grid-btn');
+        if (gridBtns[{{ index }}]) {
+            gridBtns[{{ index }}].classList.add('answered');
+        }
+    }
+
+    async function getHint(index) {
+        const res = await fetch(`/quiz/hint/${index}`);
+        const data = await res.json();
+        document.getElementById('hint-text').textContent = data.hint;
+        document.getElementById('hint-area').style.display = 'block';
+        hintUsed = true;
+        
+        // Save state update with hint enabled
+        saveCurrentState();
+    }
+
+    async function saveCurrentState() {
+        const payload = {
+            index: {{ index }},
+            answer: selectedAnswer,
+            time_taken: localTimeSpent,
+            hint_used: hintUsed,
+            csrf_token: "{{ csrf_token }}"
+        };
+        // Reset local timer for this question since we are uploading it
+        localTimeSpent = 0;
+
+        await fetch('/quiz/save_answer', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': "{{ csrf_token }}"
+            },
+            body: JSON.stringify(payload)
+        });
+    }
+
+    async function navigateQuiz(targetIndex) {
+        if (targetIndex < 0 || targetIndex >= {{ total }}) return;
+        
+        // Save current question state before navigating
+        await saveCurrentState();
+        window.location.href = `/quiz/question/${targetIndex}`;
+    }
+
+    function showSubmitModal() {
+        // Count answered questions from UI state or grid classes
+        const totalQuestions = {{ total }};
+        const answeredCount = document.querySelectorAll('.grid-btn.answered').length;
+        
+        document.getElementById('modal-answered-desc').textContent = 
+            `You have answered ${answeredCount} of ${totalQuestions} questions. Are you sure you want to submit the exam paper now?`;
+        
+        document.getElementById('submit-modal').style.display = 'flex';
+    }
+
+    function hideSubmitModal() {
+        document.getElementById('submit-modal').style.display = 'none';
+    }
+
+    // Clear session timer on results or section pages (done at results load, but clean up here too on form submit)
+    document.querySelector('#submit-modal form').addEventListener('submit', () => {
+        sessionStorage.removeItem('quiz_time_spent');
+    });
+</script>
+{% endblock %}

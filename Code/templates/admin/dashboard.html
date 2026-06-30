@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - CodeArena{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+        <h1 style="color: var(--primary);"><i class="fas fa-user-shield"></i> Admin Panel</h1>
+        <p style="color: var(--text-muted); margin-top: 4px;">System statistics and database status.</p>
+    </div>
+    <a href="{{ url_for('admin.manage_questions') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add & Manage Questions
+    </a>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px;">
+    <div class="card" style="text-align: center;">
+        <i class="fas fa-users" style="font-size: 2rem; color: var(--primary); margin-bottom: 12px;"></i>
+        <h3>{{ total_users }}</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Total Registered Users</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <i class="fas fa-question-circle" style="font-size: 2rem; color: var(--secondary); margin-bottom: 12px;"></i>
+        <h3>{{ total_questions }}</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Total Questions Seeded</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <i class="fas fa-pencil-alt" style="font-size: 2rem; color: var(--success); margin-bottom: 12px;"></i>
+        <h3>{{ total_attempts }}</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Total Problem Attempts</p>
+    </div>
+    <div class="card" style="text-align: center;">
+        <i class="fas fa-check-double" style="font-size: 2rem; color: var(--warning); margin-bottom: 12px;"></i>
+        <h3>{{ total_sessions }}</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Total Quiz Sessions</p>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    <!-- Recent Users Table -->
+    <div class="card">
+        <h3 style="margin-bottom: 16px; color: var(--primary);"><i class="fas fa-history"></i> Recent Registered Users</h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--border);">
+                        <th style="padding: 12px; color: var(--text-dim);">Username</th>
+                        <th style="padding: 12px; color: var(--text-dim);">Email</th>
+                        <th style="padding: 12px; color: var(--text-dim);">Joined Date</th>
+                        <th style="padding: 12px; color: var(--text-dim);">Total Score</th>
+                        <th style="padding: 12px; color: var(--text-dim);">Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in recent_users %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 12px; font-weight: 600;">{{ u.username }}</td>
+                        <td style="padding: 12px; color: var(--text-muted);">{{ u.email }}</td>
+                        <td style="padding: 12px; color: var(--text-dim); font-size: 0.85rem;">{{ u.created_at }}</td>
+                        <td style="padding: 12px; color: var(--success); font-weight: 600;">{{ u.total_score }} pts</td>
+                        <td style="padding: 12px;">
+                            {% if u.is_admin %}
+                            <span class="badge badge-hard" style="font-size: 0.75rem;">Admin</span>
+                            {% else %}
+                            <span class="badge badge-easy" style="font-size: 0.75rem;">User</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Category Counts -->
+    <div class="card">
+        <h3 style="margin-bottom: 16px; color: var(--secondary);"><i class="fas fa-chart-pie"></i> Questions by Section</h3>
+        <ul style="list-style: none;">
+            {% for stat in section_stats %}
+            <li style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+                <span style="text-transform: capitalize; font-weight: 500;">
+                    <i class="fas fa-tag" style="margin-right: 8px; color: var(--primary);"></i>
+                    {{ stat.section }}
+                </span>
+                <span class="badge badge-medium">{{ stat.cnt }} questions</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

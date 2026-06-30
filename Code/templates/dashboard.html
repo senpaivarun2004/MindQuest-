@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - CodeArena{% endblock %}
+{% block content %}
+<h1 style="margin-bottom: 8px;">Welcome back, {{ user.username }}!</h1>
+<p style="color: var(--text-muted); margin-bottom: 32px;">Track your progress and continue learning.</p>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-value">{{ user.total_score }}</div>
+        <div class="stat-label">Total Score</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ user.problems_solved }}</div>
+        <div class="stat-label">Problems Solved</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ section_stats.get('programming', 0) }}</div>
+        <div class="stat-label">Programming</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ section_stats.get('theory', 0) }}</div>
+        <div class="stat-label">Theory</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ section_stats.get('aptitude', 0) }}</div>
+        <div class="stat-label">Aptitude</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-value">{{ section_stats.get('gk', 0) }}</div>
+        <div class="stat-label">GK</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    <div class="card">
+        <h2 style="margin-bottom: 20px;"><i class="fas fa-history" style="color: var(--primary);"></i> Recent Activity</h2>
+        {% if recent %}
+        <table class="leaderboard-table">
+            <thead>
+                <tr><th>Question</th><th>Section</th><th>Result</th><th>Points</th></tr>
+            </thead>
+            <tbody>
+                {% for a in recent %}
+                <tr>
+                    <td>{{ a.title[:40] }}{% if a.title|length > 40 %}...{% endif %}</td>
+                    <td><span class="badge badge-easy">{{ a.section }}</span></td>
+                    <td>
+                        {% if a.is_correct %}
+                        <span style="color: var(--success);"><i class="fas fa-check-circle"></i> Correct</span>
+                        {% else %}
+                        <span style="color: var(--error);"><i class="fas fa-times-circle"></i> Wrong</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ a.points_earned }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center; padding: 40px;">
+            No activity yet. Start a quiz to begin!
+        </p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom: 20px;"><i class="fas fa-rocket" style="color: var(--secondary);"></i> Quick Actions</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            <a href="{{ url_for('quiz.sections') }}" class="btn btn-primary" style="justify-content: center;">
+                <i class="fas fa-play"></i> Start Quiz
+            </a>
+            <a href="{{ url_for('learning') }}" class="btn btn-secondary" style="justify-content: center;">
+                <i class="fas fa-book"></i> Learning Resources
+            </a>
+            <a href="{{ url_for('reports.reports_page') }}" class="btn btn-secondary" style="justify-content: center;">
+                <i class="fas fa-download"></i> Export Report
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

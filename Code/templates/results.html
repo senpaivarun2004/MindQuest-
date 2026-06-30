@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Quiz Results - CodeArena{% endblock %}
+{% block content %}
+<div class="results-header">
+    <h1 style="margin-bottom: 8px;">Quiz Complete!</h1>
+    <span class="badge badge-{{ difficulty }}">{{ difficulty_info.name }}</span>
+    <span style="margin-left: 12px; color: var(--text-muted);">{{ section_info.name }}</span>
+    <div class="score-display" style="margin-top: 24px;">{{ score }}</div>
+    <p style="color: var(--text-muted);">points earned</p>
+    <div style="display: flex; justify-content: center; gap: 40px; margin-top: 24px;">
+        <div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--success);">{{ correct }}</div>
+            <div style="color: var(--text-muted);">Correct</div>
+        </div>
+        <div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--error);">{{ total - correct }}</div>
+            <div style="color: var(--text-muted);">Wrong</div>
+        </div>
+        <div>
+            <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">{{ (correct / total * 100)|round(1) if total > 0 else 0 }}%</div>
+            <div style="color: var(--text-muted);">Accuracy</div>
+        </div>
+    </div>
+</div>
+
+<h2 style="margin-bottom: 20px;">Detailed Results</h2>
+
+{% for r in results %}
+<div class="result-item {{ 'correct' if r.is_correct else 'incorrect' }}">
+    <div style="display: flex; justify-content: space-between; align-items: start;">
+        <div style="flex: 1;">
+            <h3 style="margin-bottom: 8px;">
+                {% if r.is_correct %}
+                <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                {% else %}
+                <i class="fas fa-times-circle" style="color: var(--error);"></i>
+                {% endif %}
+                Question {{ loop.index }}
+            </h3>
+            <p style="color: var(--text-muted); margin-bottom: 8px;">
+                <strong>Your Answer:</strong> {{ r.answer or "No answer" }}
+            </p>
+            {% if not r.is_correct %}
+            <p style="color: var(--success); margin-bottom: 8px;">
+                <strong>Correct Answer:</strong> {{ r.correct_answer }}
+            </p>
+            {% endif %}
+            <p style="color: var(--text-muted);">
+                <strong>Explanation:</strong> {{ r.explanation }}
+            </p>
+        </div>
+        <div style="text-align: right;">
+            <span style="color: var(--primary); font-weight: 600;">+{{ r.points }} pts</span>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div style="text-align: center; margin-top: 32px;">
+    <a href="{{ url_for('quiz.sections') }}" class="btn btn-primary">
+        <i class="fas fa-redo"></i> Try Another Quiz
+    </a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary" style="margin-left: 12px;">
+        <i class="fas fa-home"></i> Dashboard
+    </a>
+    <a href="{{ url_for('reports.export_csv') }}" class="btn btn-secondary" style="margin-left: 12px;">
+        <i class="fas fa-download"></i> Export CSV
+    </a>
+</div>
+{% endblock %}

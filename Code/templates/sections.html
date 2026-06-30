@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Quiz Sections - CodeArena{% endblock %}
+{% block content %}
+<h1 style="margin-bottom: 8px;">Quiz Sections</h1>
+<p style="color: var(--text-muted); margin-bottom: 32px;">Choose a section and difficulty to start practicing.</p>
+
+<div class="sections-grid">
+    {% for key, section in sections.items() %}
+    <div class="section-card" style="border-top: 3px solid {{ section.color }};">
+        <div class="icon" style="color: {{ section.color }};">
+            <i class="{{ section.icon }}"></i>
+        </div>
+        <h3>{{ section.name }}</h3>
+        <p style="color: var(--text-muted);">{{ stats[key].solved }} / {{ stats[key].total }} solved</p>
+        <div class="stats">
+            <div style="flex: 1;">
+                <div style="height: 4px; background: var(--surface); border-radius: 2px; overflow: hidden;">
+                    <div style="height: 100%; width: {{ (stats[key].solved / stats[key].total * 100) if stats[key].total > 0 else 0 }}%; background: {{ section.color }};"></div>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top: 20px; display: flex; gap: 8px;">
+            <a href="{{ url_for('quiz.start_quiz', section=key, difficulty='easy') }}" class="btn btn-sm btn-success">Easy</a>
+            <a href="{{ url_for('quiz.start_quiz', section=key, difficulty='medium') }}" class="btn btn-sm btn-warning">Medium</a>
+            <a href="{{ url_for('quiz.start_quiz', section=key, difficulty='hard') }}" class="btn btn-sm" style="background: var(--error); color: white;">Hard</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

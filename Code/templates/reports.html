@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Reports - CodeArena{% endblock %}
+{% block content %}
+<h1 style="margin-bottom: 8px;">Reports</h1>
+<p style="color: var(--text-muted); margin-bottom: 32px;">Export your quiz results and track progress.</p>
+
+<div style="display: flex; gap: 16px; margin-bottom: 32px;">
+    <a href="{{ url_for('reports.export_csv') }}" class="btn btn-primary">
+        <i class="fas fa-file-csv"></i> Export as CSV
+    </a>
+    <a href="{{ url_for('reports.export_html') }}" class="btn btn-secondary">
+        <i class="fas fa-file-alt"></i> Export as HTML Report
+    </a>
+</div>
+
+<div class="card">
+    <h2 style="margin-bottom: 20px;"><i class="fas fa-history" style="color: var(--primary);"></i> Quiz History</h2>
+    {% if sessions %}
+    <table class="leaderboard-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Section</th>
+                <th>Difficulty</th>
+                <th>Score</th>
+                <th>Correct</th>
+                <th>Total</th>
+                <th>Accuracy</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sessions %}
+            <tr>
+                <td>{{ s.completed_at[:16] }}</td>
+                <td><span class="badge badge-easy">{{ s.section }}</span></td>
+                <td><span class="badge badge-{{ s.difficulty }}">{{ s.difficulty }}</span></td>
+                <td style="color: var(--primary); font-weight: 600;">{{ s.score }}</td>
+                <td>{{ s.correct_answers }}</td>
+                <td>{{ s.total_questions }}</td>
+                <td>{{ ((s.correct_answers / s.total_questions) * 100)|round(1) if s.total_questions > 0 else 0 }}%</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted); text-align: center; padding: 40px;">
+        No quiz history yet. Complete a quiz to see your results here.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

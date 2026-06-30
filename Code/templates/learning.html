@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Learning Resources - CodeArena{% endblock %}
+{% block content %}
+<h1 style="margin-bottom: 8px;">Learning Resources</h1>
+<p style="color: var(--text-muted); margin-bottom: 32px;">Study guides, tips, and problem-solving strategies.</p>
+
+<div class="card learning-content">
+    <h2><i class="fas fa-lightbulb" style="color: var(--warning);"></i> Problem-Solving Strategies</h2>
+    <ul>
+        <li><strong>Understand first:</strong> Read the problem completely before writing any code.</li>
+        <li><strong>Break it down:</strong> Split complex problems into smaller, manageable subproblems.</li>
+        <li><strong>Think of edge cases:</strong> What about empty inputs, single elements, very large values?</li>
+        <li><strong>Start simple:</strong> Write a brute-force solution first, then optimize.</li>
+        <li><strong>Test mentally:</strong> Trace through your logic with a small example before coding.</li>
+    </ul>
+
+    <h2><i class="fas fa-code" style="color: var(--primary);"></i> Common Algorithm Patterns</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin: 16px 0;">
+        <div class="card" style="padding: 16px;">
+            <h3 style="color: var(--primary); font-size: 1rem;">Two Pointers</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Use two indices to traverse a sorted array or string. Great for pair-finding problems.</p>
+        </div>
+        <div class="card" style="padding: 16px;">
+            <h3 style="color: var(--secondary); font-size: 1rem;">Sliding Window</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Maintain a window over data to find subarrays/substrings meeting criteria.</p>
+        </div>
+        <div class="card" style="padding: 16px;">
+            <h3 style="color: var(--success); font-size: 1rem;">Binary Search</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Divide and conquer on sorted data. O(log n) time complexity.</p>
+        </div>
+        <div class="card" style="padding: 16px;">
+            <h3 style="color: var(--warning); font-size: 1rem;">Dynamic Programming</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Break into overlapping subproblems, store results to avoid recomputation.</p>
+        </div>
+        <div class="card" style="padding: 16px;">
+            <h3 style="color: var(--error); font-size: 1rem;">BFS / DFS</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Graph traversal. BFS for shortest path, DFS for exhaustive search.</p>
+        </div>
+        <div class="card" style="padding: 16px;">
+            <h3 style="color: var(--primary); font-size: 1rem;">Recursion</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Solve by breaking into smaller instances of the same problem.</p>
+        </div>
+    </div>
+
+    <h2><i class="fas fa-database" style="color: var(--secondary);"></i> Data Structures Cheat Sheet</h2>
+    <table class="leaderboard-table" style="margin: 16px 0;">
+        <thead>
+            <tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Use Case</th></tr>
+        </thead>
+        <tbody>
+            <tr><td><strong>Array</strong></td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>Index-based access</td></tr>
+            <tr><td><strong>Linked List</strong></td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>Frequent insert/delete</td></tr>
+            <tr><td><strong>Hash Map</strong></td><td>N/A</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>Key-value lookup</td></tr>
+            <tr><td><strong>Stack</strong></td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>LIFO operations</td></tr>
+            <tr><td><strong>Queue</strong></td><td>O(n)</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>FIFO operations</td></tr>
+            <tr><td><strong>Binary Tree</strong></td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Sorted data</td></tr>
+            <tr><td><strong>Heap</strong></td><td>O(1) max</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td><td>Priority queue</td></tr>
+        </tbody>
+    </table>
+
+    <h2><i class="fas fa-road" style="color: var(--success);"></i> Study Roadmap</h2>
+    <div style="margin: 16px 0;">
+        <h3>Week 1-2: Foundations</h3>
+        <ul>
+            <li>Variables, data types, operators</li>
+            <li>Loops (for, while) and conditionals</li>
+            <li>Functions and scope</li>
+            <li>Basic string operations</li>
+        </ul>
+
+        <h3>Week 3-4: Core Concepts</h3>
+        <ul>
+            <li>Lists, dictionaries, sets</li>
+            <li>List comprehensions</li>
+            <li>Error handling (try/except)</li>
+            <li>File I/O basics</li>
+        </ul>
+
+        <h3>Week 5-6: Intermediate</h3>
+        <ul>
+            <li>OOP (classes, inheritance)</li>
+            <li>Sorting and searching algorithms</li>
+            <li>Stack, queue, linked list</li>
+            <li>Big O notation</li>
+        </ul>
+
+        <h3>Week 7-8: Advanced</h3>
+        <ul>
+            <li>Trees and graphs</li>
+            <li>Dynamic programming</li>
+            <li>Recursion and backtracking</li>
+            <li>System design basics</li>
+        </ul>
+    </div>
+
+    <h2><i class="fas fa-star" style="color: var(--warning);"></i> Tips for Success</h2>
+    <ul>
+        <li><strong>Code daily:</strong> Even 30 minutes of practice builds momentum.</li>
+        <li><strong>Review solutions:</strong> After solving, read other approaches to learn patterns.</li>
+        <li><strong>Time yourself:</strong> Practice under time constraints to build speed.</li>
+        <li><strong>Teach others:</strong> Explaining a concept solidifies your understanding.</li>
+        <li><strong>Don't memorize:</strong> Focus on understanding patterns, not specific solutions.</li>
+        <li><strong>Use hints wisely:</strong> Try without hints first, but don't get stuck for hours.</li>
+    </ul>
+</div>
+{% endblock %}
